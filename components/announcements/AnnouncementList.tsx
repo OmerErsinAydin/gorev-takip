@@ -1,4 +1,6 @@
 import { scopeLabel, type Announcement } from "../../lib/announcements/types";
+import EmptyState from "../EmptyState";
+import { MegaphoneIcon } from "../Icons";
 import { scopeBadge } from "../styles";
 import DeleteAnnouncementButton from "./DeleteAnnouncementButton";
 
@@ -12,7 +14,15 @@ export default function AnnouncementList({
   canManage: boolean;
   emptyText: string;
 }) {
-  if (announcements.length === 0) return <p className="text-sm text-slate-500">{emptyText}</p>;
+  if (announcements.length === 0) {
+    return (
+      <EmptyState
+        icon={<MegaphoneIcon />}
+        title={emptyText}
+        hint={canManage ? "Yukarıdaki formdan ilk duyuruyu yayınlayın." : "Koçunuz duyuru yayınladığında burada görünür."}
+      />
+    );
+  }
 
   return (
     <ul className="space-y-3">

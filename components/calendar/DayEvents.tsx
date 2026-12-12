@@ -2,6 +2,8 @@ import Link from "next/link";
 import { dateTitle, monthOf, timeLabel } from "../../lib/calendar/dates";
 import { calendarHref } from "../../lib/calendar/links";
 import { eventTypeLabels, type TeamEvent } from "../../lib/calendar/types";
+import EmptyState from "../EmptyState";
+import { CalendarIcon } from "../Icons";
 import { eventTypeBadge } from "../styles";
 
 export default function DayEvents({
@@ -17,7 +19,7 @@ export default function DayEvents({
     <div>
       <h3 className="mb-2 font-medium">{dateTitle(date)}</h3>
       {events.length === 0 ? (
-        <p className="text-sm text-slate-500">Bu günde etkinlik yok.</p>
+        <EmptyState icon={<CalendarIcon />} title="Bu günde etkinlik yok." hint="Başka bir gün seçin ya da koç yeni etkinlik ekleyebilir." />
       ) : (
         <ul className="space-y-2">
           {events.map((event) => (

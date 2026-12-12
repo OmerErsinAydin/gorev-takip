@@ -20,6 +20,7 @@ cp .env.example .env.local
 3. `supabase/002_seed_demo.sql` — *yalnızca geliştirme/deneme*: 2 demo takım ve 6 demo kullanıcı.
 4. `supabase/003_calendar_module.sql` — Takvim modülü (`/calendar`): etkinlikler, yoklama, maç istatistik tanımları ve değerleri.
 5. `supabase/004_announcements_module.sql` — Duyurular ve mevki yönetimi (`/announcements`). `001`'e bağlıdır, `003`'ten bağımsızdır.
+6. `supabase/005_inventory_module.sql` — Envanter ve zimmet takibi (`/inventory`). `001`'e bağlıdır, diğer modüllerden bağımsızdır.
 
 Hepsi tekrar çalıştırılabilir (idempotent).
 
@@ -102,3 +103,18 @@ grant all on table public.team_events, public.event_attendance,
   public.match_stat_definitions, public.match_stat_values,
   public.team_positions, public.team_announcements to service_role;
 ```
+
+## Envanter ve zimmet (`/inventory`)
+`005_inventory_module.sql` `001`'den sonra çalıştırılır (idempotent). Tablolar: `inventory_items`, `inventory_assignments`; ikisi de `team_id` taşır. RLS: koç kendi takımında tam yetkili, oyuncu yalnızca okur, admin takımsız olduğundan satır görmez, `anon` erişemez. Veritabanı düzeyinde bütünlük:
+- Zimmetin malzemesi ve oyuncusu aynı takımdandır (birleşik FK `(item_id, team_id)` + tetikleyici); oyuncunun rolü `player` olmalıdır.
+- Bir malzemenin **aktif zimmetleri toplamı `total_quantity`'yi aşamaz** (malzeme satırı kilitlenerek eşzamanlı verme de güvenlidir); `total_quantity` aktif zimmet toplamının altına düşürülemez. İhlalde tetikleyicinin Türkçe mesajı arayüzde gösterilir.
+- Durum `returned` olunca `returned_at` otomatik doldurulur; `active` iken boştur.
+- Malzeme silinirse zimmet kayıtları (geçmiş dahil) da silinir.
+
+Test (demo hesaplarla):
+1. `koc_a` → **Envanter** → "Top" (kategori "Ekipman", adet 5, durum Yeni) ekleyin; özet kartları 1 çeşit / 5 stok / 0 zimmet / 5 müsait göstermeli.
+2. *Zimmet ver*: Top → `oyuncu_a1`, adet 3 → kartlar 3 zimmet / 2 müsait, doluluk %60.
+3. Stok sınırı: aynı malzemeden `oyuncu_a2`'ye 3 adet vermeyi deneyin → "Yetersiz stok: müsait adet 2, istenen 3." Malzemeyi düzenleyip toplam adedi 2'ye düşürmeyi deneyin → "Toplam adet, aktif zimmet toplamından (3) az olamaz."
+4. *İade al* → zimmet "İade edildi" olur, müsait adet 5'e döner.
+5. `oyuncu_a1` ile girin → "Üzerimdeki Zimmetler" kartında kendi aktif zimmetlerini, altta takım envanterini salt okunur görür; hiçbir düzenleme formu yoktur.
+6. `koc_b` / `oyuncu_b1` → A takımının malzeme ve zimmetlerini görmez. `admin` sayfada bilgi mesajı görür.

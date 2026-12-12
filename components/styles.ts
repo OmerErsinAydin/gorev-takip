@@ -35,3 +35,15 @@ export const scopeBadge: Record<"all" | "position", string> = {
   all: `${badge} bg-sky-100 text-sky-800`,
   position: `${badge} bg-amber-100 text-amber-800`,
 };
+
+export const conditionBadge: Record<"new" | "good" | "worn" | "maintenance", string> = {
+  new: `${badge} bg-emerald-100 text-emerald-800`,
+  good: `${badge} bg-sky-100 text-sky-800`,
+  worn: `${badge} bg-amber-100 text-amber-800`,
+  maintenance: `${badge} bg-rose-100 text-rose-800`,
+};
+
+export const assignmentStatusBadge: Record<"active" | "returned", string> = {
+  active: `${badge} bg-amber-100 text-amber-800`,
+  returned: `${badge} bg-slate-100 text-slate-600`,
+};

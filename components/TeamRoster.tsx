@@ -1,4 +1,7 @@
 import { roleLabels } from "./AppHeader";
+import Avatar from "./Avatar";
+import EmptyState from "./EmptyState";
+import { UserIcon } from "./Icons";
 import { roleBadge } from "./styles";
 import type { Profile } from "../lib/types";
 
@@ -13,14 +16,15 @@ export default function TeamRoster({
   showRole?: boolean;
 }) {
   if (members.length === 0) {
-    return <p className="py-4 text-sm text-slate-500">{emptyText}</p>;
+    return <EmptyState icon={<UserIcon />} title={emptyText} />;
   }
 
   return (
     <ul className="divide-y divide-slate-100">
       {members.map((member) => (
         <li key={member.id} className="flex items-center justify-between gap-3 py-2">
-          <span className="min-w-0">
+          <Avatar firstName={member.first_name} lastName={member.last_name} />
+          <span className="min-w-0 flex-1">
             <span className="block truncate font-medium">
               {member.first_name} {member.last_name}
             </span>

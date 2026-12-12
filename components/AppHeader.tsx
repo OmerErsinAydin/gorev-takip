@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Profile, Role } from "../lib/types";
+import { BoxIcon, CalendarIcon, HomeIcon, ListIcon, MegaphoneIcon } from "./Icons";
 import SignOutButton from "./SignOutButton";
 import { navLink, roleBadge } from "./styles";
 
@@ -9,9 +10,18 @@ export const roleLabels: Record<Role, string> = {
   player: "Oyuncu",
 };
 
-function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
+function NavLink({
+  href,
+  icon,
+  children,
+}: {
+  href: string;
+  icon: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
-    <Link href={href} className={navLink}>
+    <Link href={href} className={`${navLink} gap-2`}>
+      {icon}
       {children}
     </Link>
   );
@@ -43,10 +53,25 @@ export default function AppHeader({
         </div>
       </div>
       <nav aria-label="Ana gezinme" className="mt-3 flex flex-wrap gap-2">
-        <NavLink href="/">Ana sayfa</NavLink>
-        {profile.role !== "admin" && <NavLink href="/calendar">Takvim</NavLink>}
-        {profile.role !== "admin" && <NavLink href="/announcements">Duyurular</NavLink>}
-        <NavLink href="/tasks">Görevler</NavLink>
+        <NavLink href="/" icon={<HomeIcon className="size-4" />}>
+          Ana sayfa
+        </NavLink>
+        {profile.role !== "admin" && (
+          <>
+            <NavLink href="/calendar" icon={<CalendarIcon className="size-4" />}>
+              Takvim
+            </NavLink>
+            <NavLink href="/announcements" icon={<MegaphoneIcon className="size-4" />}>
+              Duyurular
+            </NavLink>
+            <NavLink href="/inventory" icon={<BoxIcon className="size-4" />}>
+              Envanter
+            </NavLink>
+          </>
+        )}
+        <NavLink href="/tasks" icon={<ListIcon className="size-4" />}>
+          Görevler
+        </NavLink>
       </nav>
     </header>
   );
