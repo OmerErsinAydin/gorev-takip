@@ -1,3 +1,4 @@
+import { loadPositions } from "../../lib/announcements/queries";
 import { createClient } from "../../lib/supabase/server";
 import type { Profile } from "../../lib/types";
 import Section from "../Section";
@@ -15,6 +16,7 @@ export default async function CoachDashboard({ profile }: { profile: Profile }) 
     .eq("role", "player")
     .order("last_name");
   const players = (data ?? []) as Profile[];
+  const { positions } = await loadPositions();
 
   return (
     <>
@@ -28,7 +30,7 @@ export default async function CoachDashboard({ profile }: { profile: Profile }) 
       </Section>
 
       <Section title="Yeni oyuncu ekle">
-        <AddPlayerForm />
+        <AddPlayerForm positionOptions={positions.map((p) => p.name)} />
       </Section>
     </>
   );

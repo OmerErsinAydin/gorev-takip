@@ -2,6 +2,7 @@ import { createClient } from "../../lib/supabase/server";
 import type { Profile, Team } from "../../lib/types";
 import Section from "../Section";
 import TeamRoster from "../TeamRoster";
+import CreateCoachForm from "./CreateCoachForm";
 import CreateTeamForm from "./CreateTeamForm";
 
 export default async function AdminDashboard() {
@@ -18,8 +19,12 @@ export default async function AdminDashboard() {
 
   return (
     <>
-      <Section title="Yeni takım ve koç">
+      <Section title="Yeni takım">
         <CreateTeamForm />
+      </Section>
+
+      <Section title="Takıma koç ekle">
+        <CreateCoachForm teams={teamList} />
       </Section>
 
       <Section title={`Takımlar (${teamList.length})`}>
@@ -37,7 +42,7 @@ export default async function AdminDashboard() {
                 <h3 className="font-medium">{team.name}</h3>
                 <TeamRoster
                   members={coachList.filter((coach) => coach.team_id === team.id)}
-                  emptyText="Bu takımın koçu yok."
+                  emptyText="Bu takımın henüz koçu yok."
                 />
               </li>
             ))}

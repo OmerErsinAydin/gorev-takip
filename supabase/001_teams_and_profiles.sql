@@ -73,6 +73,10 @@ revoke all on table public.teams    from anon;
 revoke all on table public.profiles from anon;
 grant select, insert, update, delete on table public.teams    to authenticated;
 grant select, insert, update, delete on table public.profiles to authenticated;
+-- Sunucu eylemleri (hesap oluşturma) service_role ile çalışır. service_role RLS'i aşar
+-- ama tablo yetkisi gerektirir; yeni Supabase projelerinde otomatik verilmeyebilir.
+grant all on table public.teams    to service_role;
+grant all on table public.profiles to service_role;
 
 -- teams: admin her şeyi yönetir; koç ve oyuncu yalnızca kendi takımını görür.
 drop policy if exists "teams_admin_all" on public.teams;

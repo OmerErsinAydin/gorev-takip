@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Profile, Role } from "../lib/types";
 import SignOutButton from "./SignOutButton";
+import { navLink, roleBadge } from "./styles";
 
 export const roleLabels: Record<Role, string> = {
   admin: "Admin",
@@ -10,10 +11,7 @@ export const roleLabels: Record<Role, string> = {
 
 function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link
-      href={href}
-      className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700"
-    >
+    <Link href={href} className={navLink}>
       {children}
     </Link>
   );
@@ -34,7 +32,7 @@ export default function AppHeader({
             {profile.first_name} {profile.last_name}
           </h1>
           <p className="truncate text-sm text-slate-500">
-            <span className="rounded bg-slate-900 px-1.5 py-0.5 text-xs font-medium text-white">
+            <span className={roleBadge[profile.role]}>
               {roleLabels[profile.role]}
             </span>{" "}
             {teamName ?? "Tüm takımlar"} · @{profile.username}
@@ -47,6 +45,7 @@ export default function AppHeader({
       <nav aria-label="Ana gezinme" className="mt-3 flex flex-wrap gap-2">
         <NavLink href="/">Ana sayfa</NavLink>
         {profile.role !== "admin" && <NavLink href="/calendar">Takvim</NavLink>}
+        {profile.role !== "admin" && <NavLink href="/announcements">Duyurular</NavLink>}
         <NavLink href="/tasks">Görevler</NavLink>
       </nav>
     </header>

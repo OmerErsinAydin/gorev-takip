@@ -7,7 +7,7 @@ const weekdays = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
 
 const dot: Record<TeamEvent["event_type"], string> = {
   training: "bg-emerald-500",
-  match: "bg-red-500",
+  match: "bg-rose-500",
   meeting: "bg-sky-500",
 };
 
@@ -27,7 +27,7 @@ export default function MonthGrid({
     byDate.set(event.event_date, [...(byDate.get(event.event_date) ?? []), event]);
   }
 
-  const nav = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-sm";
+  const nav = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-emerald-200 bg-white px-3 text-sm text-emerald-800 hover:bg-emerald-50";
 
   return (
     <div>
@@ -60,9 +60,9 @@ export default function MonthGrid({
               aria-current={isSelected ? "date" : undefined}
               className={`flex min-h-12 flex-col items-center justify-start rounded-lg border p-1 text-sm ${
                 isSelected
-                  ? "border-slate-900 bg-slate-900 text-white"
+                  ? "border-emerald-700 bg-emerald-700 text-white"
                   : date === today
-                    ? "border-slate-900 bg-white"
+                    ? "border-emerald-600 bg-emerald-50 font-semibold"
                     : "border-slate-200 bg-white"
               }`}
             >
@@ -79,7 +79,7 @@ export default function MonthGrid({
 
       <p className="mt-2 flex flex-wrap gap-x-3 text-xs text-slate-500">
         <span><span className="mr-1 inline-block size-2 rounded-full bg-emerald-500" />Antrenman</span>
-        <span><span className="mr-1 inline-block size-2 rounded-full bg-red-500" />Maç</span>
+        <span><span className="mr-1 inline-block size-2 rounded-full bg-rose-500" />Maç</span>
         <span><span className="mr-1 inline-block size-2 rounded-full bg-sky-500" />Toplantı</span>
       </p>
     </div>

@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="tr">
-      <body className="min-h-dvh bg-slate-50 text-slate-900 antialiased">
+      <body className="min-h-dvh bg-emerald-50/40 text-slate-900 antialiased">
         {isSupabaseConfigured ? children : <SetupNotice />}
       </body>
     </html>

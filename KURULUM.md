@@ -3,7 +3,7 @@
 ## Ne değişti?
 - **Roller:** `admin` (tüm takımları ve koçları yönetir), `coach` (kendi takımı + oyuncu ekleme), `player` (kendi takımını okur, kendi telefon/yaş/boy/kilo alanlarını günceller).
 - **Takım izolasyonu:** `teams` / `profiles` tabloları ve RLS. Takımlar arası bağlantı yoktur. Bir kişi iki takımda görev alacaksa her takım için ayrı hesap açılır.
-- **Giriş:** Yalnızca Kullanıcı Adı + Şifre. Kullanıcı adı, [lib/auth/username.ts](lib/auth/username.ts) ile `<kullanıcıadı>@app.local` auth e-postasına çevrilir. Serbest "Kayıt ol" kaldırıldı; hesapları yalnızca admin (takım + koç) ve koç (oyuncu) sunucu eylemleriyle açar ([app/actions/users.ts](app/actions/users.ts), `SUPABASE_SERVICE_ROLE_KEY` yalnızca sunucuda).
+- **Giriş:** Yalnızca Kullanıcı Adı + Şifre. Kullanıcı adı, [lib/auth/username.ts](lib/auth/username.ts) ile `<kullanıcıadı>@app.local` auth e-postasına çevrilir. Serbest "Kayıt ol" kaldırıldı; hesapları yalnızca admin (takım oluşturma ve takıma koç ekleme; bir takımda birden fazla koç olabilir) ve koç (oyuncu) sunucu eylemleriyle açar ([app/actions/users.ts](app/actions/users.ts), `SUPABASE_SERVICE_ROLE_KEY` yalnızca sunucuda).
 - **Demo hesaplar:** Giriş ekranında kart + "Doldur" butonları.
 - `middleware.ts` → `proxy.ts` (Next.js 16 adlandırması). E-posta doğrulama rotası (`/auth/callback`) kaldırıldı. Eski görev listesi `/tasks` adresinde.
 - CLAUDE.md'deki `auth.uid() = user_id` kuralı `profiles` tablosunda `auth.uid() = id` olarak uygulanır.
@@ -19,6 +19,7 @@ cp .env.example .env.local
 2. `supabase/001_teams_and_profiles.sql` — takımlar, profiller, roller, RLS, sütun koruma tetikleyicisi.
 3. `supabase/002_seed_demo.sql` — *yalnızca geliştirme/deneme*: 2 demo takım ve 6 demo kullanıcı.
 4. `supabase/003_calendar_module.sql` — Takvim modülü (`/calendar`): etkinlikler, yoklama, maç istatistik tanımları ve değerleri.
+5. `supabase/004_announcements_module.sql` — Duyurular ve mevki yönetimi (`/announcements`). `001`'e bağlıdır, `003`'ten bağımsızdır.
 
 Hepsi tekrar çalıştırılabilir (idempotent).
 
@@ -61,7 +62,7 @@ npm run build
 npm run dev
 ```
 Elle kontrol listesi:
-1. `/login` → demo kartında `admin` için **Doldur** → **Giriş yap** → yeni takım + koç oluşturun.
+1. `/login` → demo kartında `admin` için **Doldur** → **Giriş yap** → önce **Yeni takım**, sonra **Takıma koç ekle** ile (aynı takıma birden fazla) koç oluşturun.
 2. `koc_a` ile girin → yalnızca Demo Takım A oyuncularını görür, oyuncu ekleyebilir.
 3. `oyuncu_a1` ile girin → takım arkadaşları ve koçu görür, yalnızca telefon/yaş/boy/kilo kaydeder.
 4. Kendi takımınız dışındaki veri görünmemeli (ör. `koc_a` ile B takımı oyuncuları listelenmez).
@@ -79,3 +80,25 @@ Test:
 2. Maç ekleyin → kadroyu kaydedin → *İstatistik parametreleri*'nde `Kart`, `Tackle`, `Tutulan top` tanımlayın → **Maçı bitti olarak işaretle** → oyuncu başına değerleri girip kaydedin (boş hücre kaydı siler).
 3. `oyuncu_a1` ile girin → aynı etkinlikleri, planı, kadroyu, yoklamayı ve istatistikleri görür; hiçbir düzenleme formu yoktur.
 4. `koc_b` / `oyuncu_b1` ile girin → A takımının hiçbir etkinliği görünmez. `admin` takvim sayfasında bilgi mesajı görür.
+
+## Duyurular ve mevkiler (`/announcements`)
+`004_announcements_module.sql` `001`'den sonra çalıştırılır (idempotent). `team_positions` ve `team_announcements` tabloları `team_id` taşır. RLS: koç kendi takımında tam yetkili; oyuncu takımın mevkilerini okur, duyurulardan yalnızca "Tüm Takım" olanları ve hedefi **kendi mevkisiyle eşleşenleri** görür (eşleşme `lower(btrim())` ile büyük/küçük harf ve boşluktan bağımsızdır). Admin takımsız olduğundan satır görmez; `anon` erişemez.
+
+Mevki yönetimi: koç `/announcements` sayfasında mevki ekler/siler. Mevki silmek mevcut duyuruları ve oyuncuların mevki bilgisini değiştirmez, yalnızca seçenekten kaldırır. Oyuncu eklerken mevki alanı bu listeden öneri sunar (listede olmayan metin de yazılabilir; duyuru eşleşmesi için oyuncunun mevkisi listedeki adla aynı yazılmalıdır).
+
+Test (demo hesaplarla; demo oyuncuların mevkileri `Forvet`, `Defans`, `Orta Saha`):
+1. `koc_a` → **Duyurular** → mevki olarak `Forvet` ve `Defans` ekleyin.
+2. Bir "Tüm Takım" duyurusu ve bir "Mevki: Forvet" duyurusu yayınlayın; silme için önce onay adımını deneyin.
+3. `oyuncu_a1` (Forvet) → iki duyuruyu da görür. `oyuncu_a2` (Defans) → yalnızca "Tüm Takım" duyurusunu görür.
+4. `koc_b` / `oyuncu_b1` → A takımının mevki ve duyurularından hiçbirini görmez. `admin` sayfada bilgi mesajı görür.
+5. Koçun *Yeni oyuncu ekle* formunda mevki alanına tıklayınca tanımlı mevkiler önerilir.
+
+## Sorun giderme: "Profil/Takım oluşturulamadı"
+Sunucu günlüğünde `permission denied for table profiles` (kod `42501`) görüyorsanız `service_role` tablo yetkisi eksiktir. SQL Editor'de şunu çalıştırın (ya da `001`, `003`, `004` dosyalarını yeniden çalıştırın; artık bu yetkiyi içerirler):
+```sql
+grant all on table public.teams, public.profiles to service_role;
+-- 003 / 004 kurulduysa:
+grant all on table public.team_events, public.event_attendance,
+  public.match_stat_definitions, public.match_stat_values,
+  public.team_positions, public.team_announcements to service_role;
+```

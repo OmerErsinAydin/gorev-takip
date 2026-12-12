@@ -1,4 +1,5 @@
 import { roleLabels } from "./AppHeader";
+import { roleBadge } from "./styles";
 import type { Profile } from "../lib/types";
 
 // Takım üyelerini listeler (koç ve oyuncu ekranlarında ortak, salt okunur).
@@ -26,7 +27,7 @@ export default function TeamRoster({
             <span className="block truncate text-sm text-slate-500">@{member.username}</span>
           </span>
           <span className="shrink-0 text-right text-sm text-slate-600">
-            {showRole && <span className="block text-xs text-slate-400">{roleLabels[member.role]}</span>}
+            {showRole && <span className={`${roleBadge[member.role]} mb-0.5`}>{roleLabels[member.role]}</span>}{showRole && <br />}
             {member.position ?? "—"}
           </span>
         </li>

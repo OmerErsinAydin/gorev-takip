@@ -63,6 +63,7 @@ async function createAccount(account: NewAccount): Promise<{ error?: string }> {
     email_confirm: true,
   });
   if (authError || !created.user) {
+    console.error("[createAccount] auth.admin.createUser:", authError?.message);
     const taken = authError?.message.toLowerCase().includes("already");
     return { error: taken ? "Bu kullanıcı adı zaten kullanılıyor." : "Hesap oluşturulamadı." };
   }
@@ -77,6 +78,7 @@ async function createAccount(account: NewAccount): Promise<{ error?: string }> {
     position: account.position,
   });
   if (profileError) {
+    console.error("[createAccount] profiles insert:", profileError.code, profileError.message);
     await admin.auth.admin.deleteUser(created.user.id);
     return {
       error:
@@ -90,8 +92,8 @@ async function createAccount(account: NewAccount): Promise<{ error?: string }> {
 
 const configError = "Sunucuda SUPABASE_SERVICE_ROLE_KEY tanımlı değil (.env.local).";
 
-// Admin: yeni takım + o takımın koçunu oluşturur.
-export async function createTeamWithCoach(_prev: ActionState, formData: FormData): Promise<ActionState> {
+// Admin: yalnızca yeni takım oluşturur (koç ayrıca eklenir).
+export async function createTeam(_prev: ActionState, formData: FormData): Promise<ActionState> {
   try {
     await requireRole("admin");
   } catch {
@@ -99,29 +101,46 @@ export async function createTeamWithCoach(_prev: ActionState, formData: FormData
   }
   if (!isServiceRoleConfigured()) return { error: configError };
 
-  const teamName = text(formData, "team_name");
+  const teamName = text(formData, "team_name").replace(/\s+/g, " ");
   if (!teamName) return { error: "Takım adı zorunludur." };
-  const parsed = readAccount(formData);
-  if ("error" in parsed) return parsed;
 
-  const admin = createAdminClient();
-  const { data: team, error: teamError } = await admin
-    .from("teams")
-    .insert({ name: teamName })
-    .select("id")
-    .single();
-  if (teamError || !team) {
-    return { error: teamError?.code === "23505" ? "Bu isimde bir takım zaten var." : "Takım oluşturulamadı." };
-  }
-
-  const result = await createAccount({ ...parsed.account, role: "coach", team_id: team.id });
-  if (result.error) {
-    await admin.from("teams").delete().eq("id", team.id);
-    return result;
+  const { error } = await createAdminClient().from("teams").insert({ name: teamName });
+  if (error) {
+    console.error("[createTeam] teams insert:", error.code, error.message);
+    return { error: error.code === "23505" ? "Bu isimde bir takım zaten var." : "Takım oluşturulamadı." };
   }
 
   revalidatePath("/");
-  return { success: `“${teamName}” takımı ve koç hesabı (@${parsed.account.username}) oluşturuldu.` };
+  return { success: `“${teamName}” takımı oluşturuldu.` };
+}
+
+// Admin: mevcut bir takıma koç ekler. Bir takımda birden fazla koç olabilir.
+export async function createCoach(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  try {
+    await requireRole("admin");
+  } catch {
+    return { error: "Bu işlem için yetkiniz yok." };
+  }
+  if (!isServiceRoleConfigured()) return { error: configError };
+
+  const teamId = text(formData, "team_id");
+  if (!teamId) return { error: "Bir takım seçin." };
+  const parsed = readAccount(formData);
+  if ("error" in parsed) return parsed;
+
+  // Seçilen takımın gerçekten var olduğu sunucuda doğrulanır.
+  const { data: team } = await createAdminClient()
+    .from("teams")
+    .select("id, name")
+    .eq("id", teamId)
+    .maybeSingle();
+  if (!team) return { error: "Seçilen takım bulunamadı." };
+
+  const result = await createAccount({ ...parsed.account, role: "coach", team_id: team.id });
+  if (result.error) return result;
+
+  revalidatePath("/");
+  return { success: `“${team.name}” takımına koç eklendi: @${parsed.account.username}` };
 }
 
 // Koç: yalnızca KENDİ takımına oyuncu ekler. team_id istemciden alınmaz.

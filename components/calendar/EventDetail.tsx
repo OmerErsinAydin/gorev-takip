@@ -7,6 +7,7 @@ import {
   type TeamEvent,
 } from "../../lib/calendar/types";
 import type { Profile } from "../../lib/types";
+import { eventTypeBadge } from "../styles";
 import AttendanceEditor from "./AttendanceEditor";
 import AttendanceList from "./AttendanceList";
 import EventActions from "./EventActions";
@@ -51,7 +52,7 @@ export default function EventDetail({
 }) {
   return (
     <div>
-      <p className="text-xs uppercase tracking-wide text-slate-500">{eventTypeLabels[event.event_type]}</p>
+      <p><span className={eventTypeBadge[event.event_type]}>{eventTypeLabels[event.event_type]}</span></p>
       <h3 className="break-words text-xl font-semibold">{event.title}</h3>
       <p className="text-sm text-slate-600">
         {dateTitle(event.event_date)}

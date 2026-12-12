@@ -6,7 +6,7 @@ import { usernameToEmail } from "../lib/auth/username";
 import { showDemoUsers } from "../lib/demo-users";
 import { createClient } from "../lib/supabase/client";
 import DemoAccounts from "./DemoAccounts";
-import { buttonPrimary, input } from "./styles";
+import { buttonPrimary, card, input } from "./styles";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -37,7 +37,7 @@ export default function LoginForm() {
 
   return (
     <>
-      <div className="rounded-xl border border-slate-200 bg-white p-5">
+      <div className={`p-5 ${card}`}>
         <form onSubmit={handleSubmit} className="space-y-4">
           <label className="block text-sm font-medium">
             Kullanıcı Adı

@@ -43,7 +43,7 @@ export default function TaskItem({
     if (saved) setMode("view");
   }
 
-  const card = "rounded-xl border border-slate-200 bg-white p-3";
+  const card = "rounded-xl border border-emerald-100 bg-white p-3 shadow-sm";
 
   if (mode === "edit") {
     return (
@@ -86,7 +86,7 @@ export default function TaskItem({
           checked={task.is_completed}
           disabled={pending}
           onChange={(e) => run(() => onUpdate(task.id, { is_completed: e.target.checked }))}
-          className="mt-0.5 size-5 shrink-0 accent-slate-900"
+          className="mt-0.5 size-5 shrink-0 accent-emerald-700"
         />
         <span className="min-w-0 break-words">
           <span className={task.is_completed ? "text-slate-400 line-through" : "font-medium"}>

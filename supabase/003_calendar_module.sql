@@ -128,6 +128,11 @@ grant select, insert, update, delete on table public.event_attendance       to a
 grant select, insert, update, delete on table public.match_stat_definitions to authenticated;
 grant select, insert, update, delete on table public.match_stat_values      to authenticated;
 
+grant all on table public.team_events            to service_role;
+grant all on table public.event_attendance       to service_role;
+grant all on table public.match_stat_definitions to service_role;
+grant all on table public.match_stat_values      to service_role;
+
 -- Aynı kalıp dört tablo için: takım üyeleri okur, yalnızca koç yazar.
 do $$
 declare

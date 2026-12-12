@@ -2,7 +2,13 @@ import { MIN_PASSWORD_LENGTH } from "../lib/auth/username";
 import { input } from "./styles";
 
 // Koç ve oyuncu oluşturma formlarının ortak alanları: ad, soyad, kullanıcı adı, şifre, mevki/unvan.
-export default function AccountFields({ positionLabel }: { positionLabel: string }) {
+export default function AccountFields({
+  positionLabel,
+  positionOptions = [],
+}: {
+  positionLabel: string;
+  positionOptions?: string[];
+}) {
   const label = "block text-sm font-medium";
   return (
     <>
@@ -42,7 +48,19 @@ export default function AccountFields({ positionLabel }: { positionLabel: string
       </label>
       <label className={label}>
         {positionLabel}
-        <input name="position" autoComplete="off" className={`${input} mt-1`} />
+        <input
+          name="position"
+          autoComplete="off"
+          list={positionOptions.length > 0 ? "position-options" : undefined}
+          className={`${input} mt-1`}
+        />
+        {positionOptions.length > 0 && (
+          <datalist id="position-options">
+            {positionOptions.map((name) => (
+              <option key={name} value={name} />
+            ))}
+          </datalist>
+        )}
       </label>
     </>
   );
