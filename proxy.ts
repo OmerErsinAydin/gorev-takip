@@ -2,7 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "./lib/supabase/env";
 
-export async function middleware(request: NextRequest) {
+// Next.js 16: "middleware" dosya kuralı "proxy" olarak yeniden adlandırıldı.
+export async function proxy(request: NextRequest) {
   if (!isSupabaseConfigured) return NextResponse.next({ request });
 
   let response = NextResponse.next({ request });
@@ -41,7 +42,7 @@ export async function middleware(request: NextRequest) {
     return redirect;
   };
 
-  if (!user && pathname !== "/login" && !pathname.startsWith("/auth/")) {
+  if (!user && pathname !== "/login") {
     return redirectTo("/login");
   }
   if (user && pathname === "/login") {
